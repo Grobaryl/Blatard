@@ -1,0 +1,1060 @@
+[gd_scene load_steps=71 format=3 uid="uid://by8b4j5e7fvqu"]
+
+[ext_resource type="Material" path="res://materiaux/boiserie.tres" id="boiserie"]
+[ext_resource type="Material" path="res://materiaux/bois_table.tres" id="bois_table"]
+[ext_resource type="PackedScene" path="res://scenes/compteur.tscn" id="compteur"]
+[ext_resource type="PackedScene" path="res://scenes/de.tscn" id="de"]
+[ext_resource type="Material" path="res://materiaux/feutre.tres" id="feutre"]
+[ext_resource type="Script" uid="uid://ef0oi77f0034" path="res://scripts/lanceur.gd" id="lanceur"]
+[ext_resource type="Material" path="res://materiaux/mur.tres" id="mur"]
+[ext_resource type="Script" uid="uid://buxklnsqrqp1p" path="res://scripts/panneau_carte.gd" id="panneau"]
+[ext_resource type="Material" path="res://materiaux/parquet.tres" id="parquet"]
+[ext_resource type="PackedScene" path="res://scenes/pieces.tscn" id="pieces"]
+[ext_resource type="PackedScene" path="res://scenes/pioche.tscn" id="pioche"]
+[ext_resource type="Script" path="res://scripts/reserve_lumiere.gd" id="reserve"]
+[ext_resource type="Script" uid="uid://ywyon4tiamtt" path="res://scripts/principale.gd" id="script"]
+[ext_resource type="Script" uid="uid://doca6hnbuqmea" path="res://scripts/selection_des.gd" id="selection"]
+[ext_resource type="Script" path="res://scripts/selection_cartes.gd" id="sel_cartes"]
+[ext_resource type="Material" path="res://materiaux/de_tenebres.tres" id="tenebres"]
+[ext_resource type="Script" uid="uid://cqtu3lhcujlw4" path="res://scripts/tour.gd" id="tour"]
+[ext_resource type="Script" uid="uid://b051j8su45ei6" path="res://scripts/vue.gd" id="vue"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.02, 0.018, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.72, 0.62, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 4
+tonemap_exposure = 1.15
+ssao_enabled = true
+ssao_radius = 0.25
+ssao_intensity = 1.5
+glow_enabled = true
+glow_intensity = 0.2
+glow_hdr_threshold = 1.5
+
+[sub_resource type="BoxMesh" id="m_Piece_Sol"]
+material = ExtResource("parquet")
+size = Vector3(5, 0.1, 5)
+
+[sub_resource type="BoxMesh" id="m_Piece_Plafond"]
+material = ExtResource("mur")
+size = Vector3(5, 0.1, 5)
+
+[sub_resource type="BoxMesh" id="m_Piece_MurFond"]
+material = ExtResource("mur")
+size = Vector3(5, 2.7, 0.1)
+
+[sub_resource type="BoxMesh" id="m_Piece_MurArriere"]
+material = ExtResource("mur")
+size = Vector3(5, 2.7, 0.1)
+
+[sub_resource type="BoxMesh" id="m_Piece_MurGauche"]
+material = ExtResource("mur")
+size = Vector3(0.1, 2.7, 5)
+
+[sub_resource type="BoxMesh" id="m_Piece_MurDroit"]
+material = ExtResource("mur")
+size = Vector3(0.1, 2.7, 5)
+
+[sub_resource type="BoxMesh" id="m_Piece_BoiserieFond"]
+material = ExtResource("boiserie")
+size = Vector3(5, 0.9, 0.03)
+
+[sub_resource type="BoxMesh" id="m_Piece_BoiserieArriere"]
+material = ExtResource("boiserie")
+size = Vector3(5, 0.9, 0.03)
+
+[sub_resource type="BoxMesh" id="m_Piece_BoiserieGauche"]
+material = ExtResource("boiserie")
+size = Vector3(0.03, 0.9, 5)
+
+[sub_resource type="BoxMesh" id="m_Piece_BoiserieDroite"]
+material = ExtResource("boiserie")
+size = Vector3(0.03, 0.9, 5)
+
+[sub_resource type="BoxMesh" id="m_Piece_CimaiseFond"]
+material = ExtResource("boiserie")
+size = Vector3(5, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="m_Piece_CimaiseArriere"]
+material = ExtResource("boiserie")
+size = Vector3(5, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="m_Piece_CimaiseGauche"]
+material = ExtResource("boiserie")
+size = Vector3(0.06, 0.05, 5)
+
+[sub_resource type="BoxMesh" id="m_Piece_CimaiseDroite"]
+material = ExtResource("boiserie")
+size = Vector3(0.06, 0.05, 5)
+
+[sub_resource type="BoxShape3D" id="sol_c"]
+size = Vector3(5, 0.1, 5)
+
+[sub_resource type="PhysicsMaterial" id="phys_table"]
+friction = 0.8
+bounce = 0.2
+
+[sub_resource type="BoxMesh" id="m_Table_Plateau"]
+material = ExtResource("bois_table")
+size = Vector3(1.9, 0.05, 1.4)
+
+[sub_resource type="BoxMesh" id="m_Table_Tapis"]
+material = ExtResource("feutre")
+size = Vector3(1.8, 0.005, 1.3)
+
+[sub_resource type="BoxMesh" id="m_Table_RebordAvant"]
+material = ExtResource("bois_table")
+size = Vector3(1.9, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m_Table_RebordArriere"]
+material = ExtResource("bois_table")
+size = Vector3(1.9, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m_Table_RebordGauche"]
+material = ExtResource("bois_table")
+size = Vector3(0.05, 0.04, 1.3)
+
+[sub_resource type="BoxMesh" id="m_Table_RebordDroit"]
+material = ExtResource("bois_table")
+size = Vector3(0.05, 0.04, 1.3)
+
+[sub_resource type="BoxMesh" id="m_Table_Pied1"]
+material = ExtResource("bois_table")
+size = Vector3(0.08, 0.7, 0.08)
+
+[sub_resource type="BoxMesh" id="m_Table_Pied2"]
+material = ExtResource("bois_table")
+size = Vector3(0.08, 0.7, 0.08)
+
+[sub_resource type="BoxMesh" id="m_Table_Pied3"]
+material = ExtResource("bois_table")
+size = Vector3(0.08, 0.7, 0.08)
+
+[sub_resource type="BoxMesh" id="m_Table_Pied4"]
+material = ExtResource("bois_table")
+size = Vector3(0.08, 0.7, 0.08)
+
+[sub_resource type="BoxMesh" id="m_Table_CeintureAvant"]
+material = ExtResource("bois_table")
+size = Vector3(1.64, 0.09, 0.025)
+
+[sub_resource type="BoxMesh" id="m_Table_CeintureArriere"]
+material = ExtResource("bois_table")
+size = Vector3(1.64, 0.09, 0.025)
+
+[sub_resource type="BoxShape3D" id="c_Table_CollisionPlateau"]
+size = Vector3(1.9, 0.155, 1.4)
+
+[sub_resource type="BoxShape3D" id="c_Table_BarriereAvant"]
+size = Vector3(2.2, 1.6, 0.2)
+
+[sub_resource type="BoxShape3D" id="c_Table_BarriereArriere"]
+size = Vector3(2.2, 1.6, 0.2)
+
+[sub_resource type="BoxShape3D" id="c_Table_BarriereGauche"]
+size = Vector3(0.2, 1.6, 1.7)
+
+[sub_resource type="BoxShape3D" id="c_Table_BarriereDroite"]
+size = Vector3(0.2, 1.6, 1.7)
+
+[sub_resource type="BoxMesh" id="m_ChaiseAdversaire_Assise"]
+material = ExtResource("bois_table")
+size = Vector3(0.44, 0.04, 0.42)
+
+[sub_resource type="BoxMesh" id="m_ChaiseAdversaire_Pied1"]
+material = ExtResource("bois_table")
+size = Vector3(0.04, 0.43, 0.04)
+
+[sub_resource type="BoxMesh" id="m_ChaiseAdversaire_Pied2"]
+material = ExtResource("bois_table")
+size = Vector3(0.04, 0.43, 0.04)
+
+[sub_resource type="BoxMesh" id="m_ChaiseAdversaire_Pied3"]
+material = ExtResource("bois_table")
+size = Vector3(0.04, 1.05, 0.04)
+
+[sub_resource type="BoxMesh" id="m_ChaiseAdversaire_Pied4"]
+material = ExtResource("bois_table")
+size = Vector3(0.04, 1.05, 0.04)
+
+[sub_resource type="BoxMesh" id="m_ChaiseAdversaire_Barreau1"]
+material = ExtResource("bois_table")
+size = Vector3(0.34, 0.07, 0.02)
+
+[sub_resource type="BoxMesh" id="m_ChaiseAdversaire_Barreau2"]
+material = ExtResource("bois_table")
+size = Vector3(0.34, 0.07, 0.02)
+
+[sub_resource type="BoxMesh" id="m_ChaiseAdversaire_Barreau3"]
+material = ExtResource("bois_table")
+size = Vector3(0.34, 0.07, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="abat"]
+cull_mode = 2
+albedo_color = Color(0.09, 0.16, 0.12, 1)
+metallic = 0.4
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="m_abat"]
+material = SubResource("abat")
+top_radius = 0.05
+bottom_radius = 0.24
+height = 0.18
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="m_fil"]
+material = SubResource("abat")
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.7
+
+[sub_resource type="StandardMaterial3D" id="verre"]
+albedo_color = Color(1, 0.9, 0.7, 1)
+emission_enabled = true
+emission = Color(1, 0.82, 0.55, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="SphereMesh" id="m_amp"]
+material = SubResource("verre")
+radius = 0.04
+height = 0.08
+
+[sub_resource type="StyleBoxFlat" id="b_d"]
+content_margin_left = 48.0
+content_margin_top = 18.0
+content_margin_right = 48.0
+content_margin_bottom = 18.0
+bg_color = Color(0.9, 0.85, 0.72, 0.3)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="b_h"]
+content_margin_left = 48.0
+content_margin_top = 18.0
+content_margin_right = 48.0
+content_margin_bottom = 18.0
+bg_color = Color(1, 0.95, 0.82, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="b_p"]
+content_margin_left = 48.0
+content_margin_top = 18.0
+content_margin_right = 48.0
+content_margin_bottom = 18.0
+bg_color = Color(0.76, 0.7, 0.57, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="b_n"]
+content_margin_left = 48.0
+content_margin_top = 18.0
+content_margin_right = 48.0
+content_margin_bottom = 18.0
+bg_color = Color(0.9, 0.85, 0.72, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="cadre_carte"]
+content_margin_left = 44.0
+content_margin_top = 40.0
+content_margin_right = 44.0
+content_margin_bottom = 40.0
+bg_color = Color(0.11, 0.07, 0.045, 0.97)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.72, 0.52, 0.24, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="Principale" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Environnement" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Vue" type="Node3D" parent="."]
+script = ExtResource("vue")
+
+[node name="CameraJoueur" type="Camera3D" parent="Vue"]
+transform = Transform3D(1.00096, 0, 0, 0, 0.709019, 0.706548, 0, -0.706548, 0.709019, 0, 1.615, 1.12)
+current = true
+fov = 56.0
+near = 0.02
+far = 30.0
+
+[node name="Piece" type="Node3D" parent="."]
+
+[node name="Sol" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("m_Piece_Sol")
+
+[node name="Plafond" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+mesh = SubResource("m_Piece_Plafond")
+
+[node name="MurFond" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -2.55)
+mesh = SubResource("m_Piece_MurFond")
+
+[node name="MurArriere" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 2.55)
+mesh = SubResource("m_Piece_MurArriere")
+
+[node name="MurGauche" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 1.35, 0)
+mesh = SubResource("m_Piece_MurGauche")
+
+[node name="MurDroit" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 1.35, 0)
+mesh = SubResource("m_Piece_MurDroit")
+
+[node name="BoiserieFond" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -2.485)
+mesh = SubResource("m_Piece_BoiserieFond")
+
+[node name="BoiserieArriere" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 2.485)
+mesh = SubResource("m_Piece_BoiserieArriere")
+
+[node name="BoiserieGauche" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.485, 0.45, 0)
+mesh = SubResource("m_Piece_BoiserieGauche")
+
+[node name="BoiserieDroite" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.485, 0.45, 0)
+mesh = SubResource("m_Piece_BoiserieDroite")
+
+[node name="CimaiseFond" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, -2.47)
+mesh = SubResource("m_Piece_CimaiseFond")
+
+[node name="CimaiseArriere" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 2.47)
+mesh = SubResource("m_Piece_CimaiseArriere")
+
+[node name="CimaiseGauche" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.47, 0.92, 0)
+mesh = SubResource("m_Piece_CimaiseGauche")
+
+[node name="CimaiseDroite" type="MeshInstance3D" parent="Piece"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.47, 0.92, 0)
+mesh = SubResource("m_Piece_CimaiseDroite")
+
+[node name="SolPhysique" type="StaticBody3D" parent="Piece"]
+
+[node name="Collision" type="CollisionShape3D" parent="Piece/SolPhysique"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+shape = SubResource("sol_c")
+
+[node name="Table" type="StaticBody3D" parent="."]
+physics_material_override = SubResource("phys_table")
+
+[node name="Plateau" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0)
+mesh = SubResource("m_Table_Plateau")
+
+[node name="Tapis" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7525, 0)
+mesh = SubResource("m_Table_Tapis")
+
+[node name="RebordAvant" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, 0.675)
+mesh = SubResource("m_Table_RebordAvant")
+
+[node name="RebordArriere" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.77, -0.675)
+mesh = SubResource("m_Table_RebordArriere")
+
+[node name="RebordGauche" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.925, 0.77, 0)
+mesh = SubResource("m_Table_RebordGauche")
+
+[node name="RebordDroit" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.925, 0.77, 0)
+mesh = SubResource("m_Table_RebordDroit")
+
+[node name="Pied1" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0.35, -0.61)
+mesh = SubResource("m_Table_Pied1")
+
+[node name="Pied2" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.35, -0.61)
+mesh = SubResource("m_Table_Pied2")
+
+[node name="Pied3" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0.35, 0.61)
+mesh = SubResource("m_Table_Pied3")
+
+[node name="Pied4" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.35, 0.61)
+mesh = SubResource("m_Table_Pied4")
+
+[node name="CeintureAvant" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.655, 0.61)
+mesh = SubResource("m_Table_CeintureAvant")
+
+[node name="CeintureArriere" type="MeshInstance3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.655, -0.61)
+mesh = SubResource("m_Table_CeintureArriere")
+
+[node name="CollisionPlateau" type="CollisionShape3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6775, 0)
+shape = SubResource("c_Table_CollisionPlateau")
+
+[node name="BarriereAvant" type="CollisionShape3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.75)
+shape = SubResource("c_Table_BarriereAvant")
+
+[node name="BarriereArriere" type="CollisionShape3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.75)
+shape = SubResource("c_Table_BarriereArriere")
+
+[node name="BarriereGauche" type="CollisionShape3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 1.5, 0)
+shape = SubResource("c_Table_BarriereGauche")
+
+[node name="BarriereDroite" type="CollisionShape3D" parent="Table"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.5, 0)
+shape = SubResource("c_Table_BarriereDroite")
+
+[node name="ChaiseAdversaire" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1)
+
+[node name="Assise" type="MeshInstance3D" parent="ChaiseAdversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("m_ChaiseAdversaire_Assise")
+
+[node name="Pied1" type="MeshInstance3D" parent="ChaiseAdversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.215, 0.18)
+mesh = SubResource("m_ChaiseAdversaire_Pied1")
+
+[node name="Pied2" type="MeshInstance3D" parent="ChaiseAdversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.215, 0.18)
+mesh = SubResource("m_ChaiseAdversaire_Pied2")
+
+[node name="Pied3" type="MeshInstance3D" parent="ChaiseAdversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.525, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Pied3")
+
+[node name="Pied4" type="MeshInstance3D" parent="ChaiseAdversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.525, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Pied4")
+
+[node name="Barreau1" type="MeshInstance3D" parent="ChaiseAdversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Barreau1")
+
+[node name="Barreau2" type="MeshInstance3D" parent="ChaiseAdversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Barreau2")
+
+[node name="Barreau3" type="MeshInstance3D" parent="ChaiseAdversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Barreau3")
+
+[node name="ChaiseJoueur" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 1.1)
+
+[node name="Assise" type="MeshInstance3D" parent="ChaiseJoueur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("m_ChaiseAdversaire_Assise")
+
+[node name="Pied1" type="MeshInstance3D" parent="ChaiseJoueur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.215, 0.18)
+mesh = SubResource("m_ChaiseAdversaire_Pied1")
+
+[node name="Pied2" type="MeshInstance3D" parent="ChaiseJoueur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.215, 0.18)
+mesh = SubResource("m_ChaiseAdversaire_Pied2")
+
+[node name="Pied3" type="MeshInstance3D" parent="ChaiseJoueur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.525, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Pied3")
+
+[node name="Pied4" type="MeshInstance3D" parent="ChaiseJoueur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.525, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Pied4")
+
+[node name="Barreau1" type="MeshInstance3D" parent="ChaiseJoueur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Barreau1")
+
+[node name="Barreau2" type="MeshInstance3D" parent="ChaiseJoueur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Barreau2")
+
+[node name="Barreau3" type="MeshInstance3D" parent="ChaiseJoueur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.19)
+mesh = SubResource("m_ChaiseAdversaire_Barreau3")
+
+[node name="Suspension" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, -0.05)
+
+[node name="AbatJour" type="MeshInstance3D" parent="Suspension"]
+mesh = SubResource("m_abat")
+
+[node name="Fil" type="MeshInstance3D" parent="Suspension"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+mesh = SubResource("m_fil")
+
+[node name="Ampoule" type="MeshInstance3D" parent="Suspension"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+cast_shadow = 0
+mesh = SubResource("m_amp")
+
+[node name="LumiereTable" type="SpotLight3D" parent="Suspension"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -0.05, 0)
+light_color = Color(1, 0.84, 0.62, 1)
+light_energy = 2.8
+light_size = 0.04
+shadow_enabled = true
+shadow_bias = 0.02
+shadow_normal_bias = 0.5
+spot_range = 4.0
+spot_angle = 58.0
+spot_angle_attenuation = 0.8
+
+[node name="LumierePiece" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+light_color = Color(1, 0.8, 0.58, 1)
+light_energy = 1.6
+light_specular = 0.2
+
+[node name="Des" type="Node3D" parent="."]
+script = ExtResource("lanceur")
+
+[node name="Main" type="Marker3D" parent="Des"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.42)
+
+[node name="Rangee" type="Marker3D" parent="Des"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.575)
+
+[node name="De1" parent="Des" instance=ExtResource("de")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2125, 0.78, 0.36)
+
+[node name="De2" parent="Des" instance=ExtResource("de")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.1275, 0.78, 0.36)
+
+[node name="De3" parent="Des" instance=ExtResource("de")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.0425, 0.78, 0.36)
+
+[node name="De4" parent="Des" instance=ExtResource("de")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.0425, 0.78, 0.36)
+
+[node name="De5" parent="Des" instance=ExtResource("de")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.1275, 0.78, 0.36)
+
+[node name="De6" parent="Des" instance=ExtResource("de")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.2125, 0.78, 0.36)
+
+[node name="Compteur" parent="." instance=ExtResource("compteur")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.765, 0.755, 0)
+
+[node name="Pioche" parent="." instance=ExtResource("pioche")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.755, 0)
+
+[node name="Pieces" parent="." instance=ExtResource("pieces")]
+
+[node name="DeBonus" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 0, 0)
+script = ExtResource("lanceur")
+vitesse_min = 1.0
+vitesse_max = 1.3
+dispersion = 0.1
+
+[node name="Main" type="Marker3D" parent="DeBonus"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.42)
+
+[node name="De7" parent="DeBonus" instance=ExtResource("de")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+visible = false
+
+[node name="DeTenebres" type="Node3D" parent="."]
+script = ExtResource("lanceur")
+vitesse_min = 0.5
+vitesse_max = 0.8
+dispersion = 0.1
+
+[node name="Main" type="Marker3D" parent="DeTenebres"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.18)
+
+[node name="Rangee" type="Marker3D" parent="DeTenebres"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.78, 0.17)
+
+[node name="De" parent="DeTenebres" instance=ExtResource("de")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.78, 0.17)
+
+[node name="Maillage" parent="DeTenebres/De" index="0"]
+material_override = ExtResource("tenebres")
+
+[node name="ReserveLumiere" type="Node3D" parent="."]
+script = ExtResource("reserve")
+
+[node name="Tour" type="Node" parent="."]
+script = ExtResource("tour")
+
+[node name="SelectionDes" type="Node" parent="."]
+script = ExtResource("selection")
+
+[node name="SelectionCartes" type="Node" parent="." node_paths=PackedStringArray("selection_des")]
+script = ExtResource("sel_cartes")
+selection_des = NodePath("../SelectionDes")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Resultat" type="VBoxContainer" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -450.0
+offset_top = 24.0
+offset_right = 450.0
+offset_bottom = 190.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = -6
+
+[node name="Total" type="Label" parent="Interface/Resultat"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 64
+text = "Total : 20"
+horizontal_alignment = 1
+
+[node name="Detail" type="Label" parent="Interface/Resultat"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 44
+text = "Échec : tu perds 8 points"
+horizontal_alignment = 1
+
+[node name="Tenebres" type="VBoxContainer" parent="Interface"]
+offset_left = 32.0
+offset_top = 24.0
+offset_right = 492.0
+offset_bottom = 124.0
+mouse_filter = 2
+theme_override_constants/separation = -4
+
+[node name="ValeurTenebres" type="Label" parent="Interface/Tenebres"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.62, 1, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 44
+text = "Ténèbres : 4"
+
+[node name="AideTenebres" type="Label" parent="Interface/Tenebres"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 26
+text = "Garde trois 4 : un dé de lumière"
+
+[node name="AnnonceCarte" type="Label" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -600.0
+offset_top = -246.0
+offset_right = 600.0
+offset_bottom = -196.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 32
+text = "Dame de pique : le joueur 1 gagne la dame"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Consigne" type="Label" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -180.0
+offset_right = 400.0
+offset_bottom = -134.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 30
+text = "Choisis au moins un dé à garder"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Avertissement" type="Label" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -600.0
+offset_top = -186.0
+offset_right = 600.0
+offset_bottom = -134.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 38
+text = "2 points du dé de lumière seront perdus : le résultat sera 36"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BoutonLancer" type="Button" parent="Interface"]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -124.0
+offset_right = 170.0
+offset_bottom = -44.0
+grow_horizontal = 2
+grow_vertical = 0
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Lancer les dés"
+
+[node name="Choix" type="HBoxContainer" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -124.0
+offset_right = 400.0
+offset_bottom = -44.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="BoutonAttaquer" type="Button" parent="Interface/Choix"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Attaquer"
+
+[node name="BoutonPiocher" type="Button" parent="Interface/Choix"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Piocher une carte"
+
+[node name="BoutonDiviser" type="Button" parent="Interface/Choix"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(340, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Diviser les PV par 2"
+
+[node name="BoutonBlesser" type="Button" parent="Interface/Choix"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(340, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Infliger 4 blessures"
+
+[node name="BoutonSoigner" type="Button" parent="Interface/Choix"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(340, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Se soigner de 4"
+
+[node name="PanneauCarte" type="Control" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("panneau")
+
+[node name="ContenuCarte" type="ColorRect" parent="Interface/PanneauCarte"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.02, 0.015, 0.45)
+
+[node name="Centre" type="CenterContainer" parent="Interface/PanneauCarte/ContenuCarte"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Cadre" type="PanelContainer" parent="Interface/PanneauCarte/ContenuCarte/Centre"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cadre_carte")
+
+[node name="Ligne" type="HBoxContainer" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 48
+
+[node name="ImageCarte" type="TextureRect" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre/Ligne"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 420)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Colonne" type="VBoxContainer" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre/Ligne"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="NomCarte" type="Label" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre/Ligne/Colonne"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_font_sizes/font_size = 56
+text = "Roi de cœur"
+
+[node name="ProprietaireCarte" type="Label" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre/Ligne/Colonne"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "Carte du joueur 1"
+
+[node name="EffetCarte" type="Label" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre/Ligne/Colonne"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_font_sizes/font_size = 34
+text = "Effet"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Boutons" type="HBoxContainer" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre/Ligne/Colonne"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="BoutonCouleur" type="Button" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre/Ligne/Colonne/Boutons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Jouer la couleur"
+
+[node name="BoutonValeur" type="Button" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre/Ligne/Colonne/Boutons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Jouer la valeur"
+
+[node name="BoutonAnnuler" type="Button" parent="Interface/PanneauCarte/ContenuCarte/Centre/Cadre/Ligne/Colonne/Boutons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Annuler"
+
+[node name="Fin" type="ColorRect" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.015, 0.55)
+
+[node name="Colonne" type="VBoxContainer" parent="Interface/Fin"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 50
+alignment = 1
+
+[node name="Vitoire" type="Label" parent="Interface/Fin/Colonne"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 28
+theme_override_font_sizes/font_size = 150
+text = "Joueur 1 Vitoire"
+horizontal_alignment = 1
+
+[node name="BoutonRejouer" type="Button" parent="Interface/Fin/Colonne"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Rejouer"
+
+[editable path="DeTenebres/De"]

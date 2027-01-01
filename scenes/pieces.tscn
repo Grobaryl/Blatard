@@ -1,0 +1,50 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/pieces_table.gd" id="script"]
+[ext_resource type="ArrayMesh" path="res://modeles/roi.obj" id="roi"]
+[ext_resource type="ArrayMesh" path="res://modeles/dame.obj" id="dame"]
+[ext_resource type="ArrayMesh" path="res://modeles/fou.obj" id="fou"]
+[ext_resource type="Material" path="res://materiaux/piece_echecs.tres" id="ivoire"]
+
+[sub_resource type="CylinderShape3D" id="forme"]
+height = 0.085
+radius = 0.02
+
+[node name="Pieces" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Roi" type="StaticBody3D" parent="."]
+visible = false
+
+[node name="Maillage" type="MeshInstance3D" parent="Roi"]
+material_override = ExtResource("ivoire")
+mesh = ExtResource("roi")
+
+[node name="Collision" type="CollisionShape3D" parent="Roi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0425, 0)
+shape = SubResource("forme")
+disabled = true
+
+[node name="Dame" type="StaticBody3D" parent="."]
+visible = false
+
+[node name="Maillage" type="MeshInstance3D" parent="Dame"]
+material_override = ExtResource("ivoire")
+mesh = ExtResource("dame")
+
+[node name="Collision" type="CollisionShape3D" parent="Dame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0425, 0)
+shape = SubResource("forme")
+disabled = true
+
+[node name="Fou" type="StaticBody3D" parent="."]
+visible = false
+
+[node name="Maillage" type="MeshInstance3D" parent="Fou"]
+material_override = ExtResource("ivoire")
+mesh = ExtResource("fou")
+
+[node name="Collision" type="CollisionShape3D" parent="Fou"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0425, 0)
+shape = SubResource("forme")
+disabled = true

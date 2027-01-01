@@ -1,0 +1,27 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/de.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://modeles/de.obj" id="2"]
+[ext_resource type="Material" path="res://materiaux/de.tres" id="3"]
+
+[sub_resource type="PhysicsMaterial" id="phys"]
+friction = 0.5
+bounce = 0.2
+
+[sub_resource type="ConvexPolygonShape3D" id="forme"]
+points = PackedVector3Array(-0.0250, -0.0211, -0.0211, -0.0211, -0.0250, -0.0211, -0.0211, -0.0211, -0.0250, -0.0250, -0.0211, 0.0211, -0.0211, -0.0250, 0.0211, -0.0211, -0.0211, 0.0250, -0.0250, 0.0211, -0.0211, -0.0211, 0.0250, -0.0211, -0.0211, 0.0211, -0.0250, -0.0250, 0.0211, 0.0211, -0.0211, 0.0250, 0.0211, -0.0211, 0.0211, 0.0250, 0.0250, -0.0211, -0.0211, 0.0211, -0.0250, -0.0211, 0.0211, -0.0211, -0.0250, 0.0250, -0.0211, 0.0211, 0.0211, -0.0250, 0.0211, 0.0211, -0.0211, 0.0250, 0.0250, 0.0211, -0.0211, 0.0211, 0.0250, -0.0211, 0.0211, 0.0211, -0.0250, 0.0250, 0.0211, 0.0211, 0.0211, 0.0250, 0.0211, 0.0211, 0.0211, 0.0250)
+
+[node name="De" type="RigidBody3D"]
+mass = 0.05
+gravity_scale = 1.4
+physics_material_override = SubResource("phys")
+continuous_cd = true
+angular_damp = 0.4
+script = ExtResource("1")
+
+[node name="Maillage" type="MeshInstance3D" parent="."]
+material_override = ExtResource("3")
+mesh = ExtResource("2")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("forme")

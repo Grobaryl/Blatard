@@ -1,0 +1,14 @@
+# Cache de Godot, recréé à l'ouverture du projet
+.godot/
+/android/
+*.tmp
+
+# Jeu exporté
+/export/
+/build/
+*.exe
+*.pck
+
+# Fichiers de Windows
+Thumbs.db
+desktop.ini

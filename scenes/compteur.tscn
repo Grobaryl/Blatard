@@ -1,0 +1,188 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/compteur.gd" id="script"]
+[ext_resource type="Material" path="res://materiaux/bois_table.tres" id="bois"]
+
+[sub_resource type="StandardMaterial3D" id="laiton"]
+albedo_color = Color(0.72, 0.52, 0.24, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="bleu"]
+albedo_color = Color(0.05, 0.17, 0.5, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="rouge"]
+albedo_color = Color(0.5, 0.05, 0.035, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="m_socle"]
+material = ExtResource("bois")
+size = Vector3(0.25, 0.02, 0.13)
+
+[sub_resource type="BoxMesh" id="m_boitier"]
+material = ExtResource("bois")
+size = Vector3(0.226, 0.32, 0.06)
+
+[sub_resource type="BoxMesh" id="m_cadre"]
+material = SubResource("laiton")
+size = Vector3(0.206, 0.121, 0.006)
+
+[sub_resource type="BoxMesh" id="m_bleu"]
+material = SubResource("bleu")
+size = Vector3(0.196, 0.111, 0.008)
+
+[sub_resource type="BoxMesh" id="m_rouge"]
+material = SubResource("rouge")
+size = Vector3(0.196, 0.111, 0.008)
+
+[sub_resource type="BoxShape3D" id="c_socle"]
+size = Vector3(0.25, 0.02, 0.13)
+
+[sub_resource type="BoxShape3D" id="c_boitier"]
+size = Vector3(0.226, 0.32, 0.075)
+
+[sub_resource type="PhysicsMaterial" id="phys"]
+friction = 0.5
+bounce = 0.2
+
+[node name="Compteur" type="StaticBody3D"]
+physics_material_override = SubResource("phys")
+script = ExtResource("script")
+
+[node name="Socle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("m_socle")
+
+[node name="Boitier" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("m_boitier")
+
+[node name="FaceJoueur0" type="Node3D" parent="."]
+
+[node name="Toi" type="Node3D" parent="FaceJoueur0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0875, 0.03)
+
+[node name="Cadre" type="MeshInstance3D" parent="FaceJoueur0/Toi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.001)
+mesh = SubResource("m_cadre")
+
+[node name="Volet" type="MeshInstance3D" parent="FaceJoueur0/Toi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.002)
+mesh = SubResource("m_bleu")
+
+[node name="Valeur" type="Label3D" parent="FaceJoueur0/Toi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
+pixel_size = 0.00051
+double_sided = false
+modulate = Color(0.97, 0.92, 0.8, 1)
+outline_size = 0
+text = "36"
+font_size = 256
+
+[node name="Titre" type="Label3D" parent="FaceJoueur0/Toi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0745, 0.0015)
+pixel_size = 0.00028
+double_sided = false
+modulate = Color(0.97, 0.92, 0.8, 1)
+outline_size = 0
+text = "TOI"
+font_size = 96
+
+[node name="Adversaire" type="Node3D" parent="FaceJoueur0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2425, 0.03)
+
+[node name="Cadre" type="MeshInstance3D" parent="FaceJoueur0/Adversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.001)
+mesh = SubResource("m_cadre")
+
+[node name="Volet" type="MeshInstance3D" parent="FaceJoueur0/Adversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.002)
+mesh = SubResource("m_rouge")
+
+[node name="Valeur" type="Label3D" parent="FaceJoueur0/Adversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
+pixel_size = 0.00051
+double_sided = false
+modulate = Color(0.97, 0.92, 0.8, 1)
+outline_size = 0
+text = "36"
+font_size = 256
+
+[node name="Titre" type="Label3D" parent="FaceJoueur0/Adversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0745, 0.0015)
+pixel_size = 0.00028
+double_sided = false
+modulate = Color(0.97, 0.92, 0.8, 1)
+outline_size = 0
+text = "ADVERSAIRE"
+font_size = 96
+
+[node name="FaceJoueur1" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Toi" type="Node3D" parent="FaceJoueur1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0875, 0.03)
+
+[node name="Cadre" type="MeshInstance3D" parent="FaceJoueur1/Toi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.001)
+mesh = SubResource("m_cadre")
+
+[node name="Volet" type="MeshInstance3D" parent="FaceJoueur1/Toi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.002)
+mesh = SubResource("m_rouge")
+
+[node name="Valeur" type="Label3D" parent="FaceJoueur1/Toi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
+pixel_size = 0.00051
+double_sided = false
+modulate = Color(0.97, 0.92, 0.8, 1)
+outline_size = 0
+text = "36"
+font_size = 256
+
+[node name="Titre" type="Label3D" parent="FaceJoueur1/Toi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0745, 0.0015)
+pixel_size = 0.00028
+double_sided = false
+modulate = Color(0.97, 0.92, 0.8, 1)
+outline_size = 0
+text = "TOI"
+font_size = 96
+
+[node name="Adversaire" type="Node3D" parent="FaceJoueur1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2425, 0.03)
+
+[node name="Cadre" type="MeshInstance3D" parent="FaceJoueur1/Adversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.001)
+mesh = SubResource("m_cadre")
+
+[node name="Volet" type="MeshInstance3D" parent="FaceJoueur1/Adversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.002)
+mesh = SubResource("m_bleu")
+
+[node name="Valeur" type="Label3D" parent="FaceJoueur1/Adversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.007)
+pixel_size = 0.00051
+double_sided = false
+modulate = Color(0.97, 0.92, 0.8, 1)
+outline_size = 0
+text = "36"
+font_size = 256
+
+[node name="Titre" type="Label3D" parent="FaceJoueur1/Adversaire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0745, 0.0015)
+pixel_size = 0.00028
+double_sided = false
+modulate = Color(0.97, 0.92, 0.8, 1)
+outline_size = 0
+text = "ADVERSAIRE"
+font_size = 96
+
+[node name="CollisionSocle" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+shape = SubResource("c_socle")
+
+[node name="CollisionBoitier" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("c_boitier")

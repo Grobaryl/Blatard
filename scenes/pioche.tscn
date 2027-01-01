@@ -1,0 +1,34 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/pioche.gd" id="script"]
+[ext_resource type="Material" path="res://materiaux/carte_dos.tres" id="dos"]
+
+[sub_resource type="StandardMaterial3D" id="tranche"]
+albedo_color = Color(0.82, 0.77, 0.65, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="m_pile"]
+material = SubResource("tranche")
+size = Vector3(0.106, 1, 0.15)
+
+[sub_resource type="PlaneMesh" id="m_dos"]
+material = ExtResource("dos")
+size = Vector2(0.11, 0.154)
+
+[sub_resource type="BoxShape3D" id="forme"]
+size = Vector3(0.11, 1, 0.154)
+
+[node name="Pioche" type="StaticBody3D"]
+script = ExtResource("script")
+
+[node name="Pile" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.0416, 0, 0, 0, 1, 0, 0.0208, 0)
+mesh = SubResource("m_pile")
+
+[node name="Dos" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0419, 0)
+mesh = SubResource("m_dos")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.0416, 0, 0, 0, 1, 0, 0.0208, 0)
+shape = SubResource("forme")

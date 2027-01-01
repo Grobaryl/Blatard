@@ -1,0 +1,45 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/carte.gd" id="script"]
+[ext_resource type="Material" path="res://materiaux/carte_recto.tres" id="recto"]
+[ext_resource type="Material" path="res://materiaux/carte_dos.tres" id="dos"]
+
+[sub_resource type="PlaneMesh" id="m_recto"]
+material = ExtResource("recto")
+size = Vector2(0.11, 0.154)
+
+[sub_resource type="PlaneMesh" id="m_dos"]
+material = ExtResource("dos")
+size = Vector2(0.11, 0.154)
+
+[sub_resource type="BoxShape3D" id="forme"]
+size = Vector3(0.11, 0.001, 0.154)
+
+[sub_resource type="StandardMaterial3D" id="dore"]
+shading_mode = 0
+albedo_color = Color(1, 0.68, 0.1, 1)
+
+[sub_resource type="PlaneMesh" id="m_contour"]
+material = SubResource("dore")
+size = Vector2(0.118, 0.162)
+
+[node name="Carte" type="StaticBody3D"]
+script = ExtResource("script")
+
+[node name="Visuel" type="Node3D" parent="."]
+
+[node name="Contour" type="MeshInstance3D" parent="Visuel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0003, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("m_contour")
+
+[node name="Recto" type="MeshInstance3D" parent="Visuel"]
+mesh = SubResource("m_recto")
+
+[node name="Dos" type="MeshInstance3D" parent="Visuel"]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, -0.0002, 0)
+mesh = SubResource("m_dos")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("forme")
