@@ -1,4 +1,4 @@
-[gd_scene load_steps=71 format=3 uid="uid://by8b4j5e7fvqu"]
+[gd_scene load_steps=73 format=3 uid="uid://by8b4j5e7fvqu"]
 
 [ext_resource type="Material" path="res://materiaux/boiserie.tres" id="boiserie"]
 [ext_resource type="Material" path="res://materiaux/bois_table.tres" id="bois_table"]
@@ -11,10 +11,12 @@
 [ext_resource type="Material" path="res://materiaux/parquet.tres" id="parquet"]
 [ext_resource type="PackedScene" path="res://scenes/pieces.tscn" id="pieces"]
 [ext_resource type="PackedScene" path="res://scenes/pioche.tscn" id="pioche"]
+[ext_resource type="PackedScene" path="res://scenes/menu_pause.tscn" id="pause"]
 [ext_resource type="Script" path="res://scripts/reserve_lumiere.gd" id="reserve"]
 [ext_resource type="Script" uid="uid://ywyon4tiamtt" path="res://scripts/principale.gd" id="script"]
 [ext_resource type="Script" uid="uid://doca6hnbuqmea" path="res://scripts/selection_des.gd" id="selection"]
 [ext_resource type="Script" path="res://scripts/selection_cartes.gd" id="sel_cartes"]
+[ext_resource type="Script" path="res://scripts/synchro.gd" id="synchro"]
 [ext_resource type="Material" path="res://materiaux/de_tenebres.tres" id="tenebres"]
 [ext_resource type="Script" uid="uid://cqtu3lhcujlw4" path="res://scripts/tour.gd" id="tour"]
 [ext_resource type="Script" uid="uid://b051j8su45ei6" path="res://scripts/vue.gd" id="vue"]
@@ -617,6 +619,11 @@ script = ExtResource("selection")
 script = ExtResource("sel_cartes")
 selection_des = NodePath("../SelectionDes")
 
+[node name="Synchro" type="Node" parent="."]
+script = ExtResource("synchro")
+
+[node name="MenuPause" parent="." instance=ExtResource("pause")]
+
 [node name="Interface" type="CanvasLayer" parent="."]
 
 [node name="Resultat" type="VBoxContainer" parent="Interface"]
@@ -678,6 +685,24 @@ theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 26
 text = "Garde trois 4 : un dé de lumière"
+
+[node name="InfoReseau" type="Label" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -532.0
+offset_top = 24.0
+offset_right = -32.0
+offset_bottom = 144.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 30
+text = "Tu es le joueur 2"
+horizontal_alignment = 2
 
 [node name="AnnonceCarte" type="Label" parent="Interface"]
 unique_name_in_owner = true
@@ -1056,5 +1081,22 @@ theme_override_styles/hover = SubResource("b_h")
 theme_override_styles/pressed = SubResource("b_p")
 theme_override_styles/normal = SubResource("b_n")
 text = "Rejouer"
+
+[node name="BoutonMenu" type="Button" parent="Interface/Fin/Colonne"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_colors/font_disabled_color = Color(0.1, 0.06, 0.05, 0.6)
+theme_override_colors/font_hover_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.1, 0.06, 0.05, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/disabled = SubResource("b_d")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/normal = SubResource("b_n")
+text = "Menu principal"
 
 [editable path="DeTenebres/De"]

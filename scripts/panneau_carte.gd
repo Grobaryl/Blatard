@@ -4,6 +4,7 @@ extends Control
 ## Le panneau couvre tout l'écran : rien d'autre n'est cliquable tant qu'il est ouvert.
 
 signal utilisee(carte: Carte, usage: EffetsCartes.Usage)
+signal fermee
 
 const IMAGE := preload("res://textures/cartes.png")
 const COULEURS_JOUEURS: Array[Color] = [Color(0.55, 0.75, 1), Color(1, 0.55, 0.5)]
@@ -26,7 +27,7 @@ var _carte: Carte = null
 func _ready() -> void:
 	_bouton_couleur.pressed.connect(_utiliser.bind(EffetsCartes.Usage.COULEUR))
 	_bouton_valeur.pressed.connect(_utiliser.bind(EffetsCartes.Usage.VALEUR))
-	_bouton_annuler.pressed.connect(_fermer)
+	_bouton_annuler.pressed.connect(fermer)
 
 
 ## « effets » donne le texte de chaque usage possible. S'il y en a deux, le joueur choisit.
@@ -60,13 +61,19 @@ func ouvrir(carte: Carte, proprietaire: int, effets: Dictionary[EffetsCartes.Usa
 func _utiliser(usage: EffetsCartes.Usage) -> void:
 	var carte := _carte
 	if carte:
-		_fermer()
+		fermer()
 		utilisee.emit(carte, usage)
 
 
-func _fermer() -> void:
+## Carte affichée, ou null.
+func carte_ouverte() -> Carte:
+	return _carte
+
+
+func fermer() -> void:
 	_carte = null
 	_contenu.hide()
+	fermee.emit()
 	await get_tree().create_timer(DELAI_DOUBLE_CLIC).timeout
 	if _carte == null:
 		hide()
