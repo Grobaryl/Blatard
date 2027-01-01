@@ -11,6 +11,8 @@ signal de_clique(de: De)
 
 ## Dés que le joueur peut désigner. Vide : la sélection est inactive.
 var candidats: Array[De] = []
+## Faux quand c'est à l'autre PC de choisir.
+var active := true
 var survole: De = null
 
 var _souris := Vector2.ZERO
@@ -18,7 +20,7 @@ var _souris := Vector2.ZERO
 
 func _process(_delta: float) -> void:
 	var vise: De = null
-	if get_viewport().gui_get_hovered_control() == null:
+	if active and get_viewport().gui_get_hovered_control() == null:
 		vise = de_sous(_souris)
 	if vise == survole:
 		return
@@ -37,7 +39,7 @@ func _input(event: InputEvent) -> void:
 # Les clics sur l'interface n'arrivent jamais ici.
 func _unhandled_input(event: InputEvent) -> void:
 	var clic := event as InputEventMouseButton
-	if clic and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT:
+	if active and clic and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT:
 		var de := de_sous(clic.position)
 		if de:
 			de_clique.emit(de)

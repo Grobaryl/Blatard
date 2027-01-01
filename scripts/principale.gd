@@ -6,6 +6,7 @@ extends Node3D
 ## Chaque fois que le jeu attend un clic, les deux joueurs peuvent jouer une carte pour sa valeur.
 ## Après chaque lancer, les cartes peuvent aussi gêner le lanceur ou faire relancer les dés.
 ## Les règles sont dans Tour, Regles, Attaque, Paquet, EffetsCartes, PiecesEchecs et Lumiere ; la physique dans Lanceur.
+## À deux PC, seul celui de l'hôte déroule la partie ; Synchro la montre à l'invité.
 
 ## Émis quand les six dés gardés sont résolus. « valeur » est l'écart noté, le résultat
 ## du dé supplémentaire ou le nombre de points perdus, selon le cas.
@@ -26,6 +27,16 @@ const NOMS_PIECES: Array[String] = ["le roi", "la dame", "le fou"]
 ## Temps avant que « Attaquer » et « Piocher » réagissent : un double-clic sur le bouton
 ## précédent ne doit pas choisir à la place du joueur.
 const DELAI_DOUBLE_CLIC := 0.4
+## À deux PC, temps laissé à l'adversaire pour jouer une carte avant que le joueur puisse
+## continuer, et temps maximal s'il est en train d'en lire une. En millisecondes.
+const DELAI_REFLEXION := 3000
+const DELAI_LECTURE_CARTE := 10000
+## Ce que Synchro recopie sur l'écran de chaque joueur.
+const NOEUDS_ECRAN: Array[StringName] = [
+	&"Resultat", &"Total", &"Detail", &"ValeurTenebres", &"AideTenebres", &"AnnonceCarte",
+	&"Consigne", &"Avertissement", &"BoutonLancer", &"Choix", &"BoutonAttaquer", &"BoutonPiocher",
+	&"BoutonDiviser", &"BoutonBlesser", &"BoutonSoigner", &"Fin", &"Vitoire",
+]
 
 ## Dernière valeur notée par chaque joueur après une réussite. C'est la valeur visée en attaque,
 ## ou le résultat du septième dé après un 12 ou un 30.
@@ -44,6 +55,11 @@ var _effets := EffetsCartes.new(pieces)
 var _issue: PiecesEchecs.Issue
 # Le lancer d'attaque en attente, pendant la pause qui permet de jouer une carte noire.
 var _valeurs_en_attente: Array[int] = []
+# Le détail du résultat, tel que le lit l'adversaire sur son propre PC.
+var _detail_adverse := ""
+# À deux PC : moment où le joueur pourra continuer, et si une lecture a déjà prolongé l'attente.
+var _fin_reflexion := 0
+var _reflexion_prolongee := false
 
 @onready var _tour: Tour = $Tour
 @onready var _lanceur: Lanceur = $Des
@@ -75,9 +91,30 @@ var _valeurs_en_attente: Array[int] = []
 @onready var _fin: Control = %Fin
 @onready var _texte_vitoire: Label = %Vitoire
 @onready var _bouton_rejouer: Button = %BoutonRejouer
+@onready var _bouton_menu: Button = %BoutonMenu
+@onready var _synchro: Synchro = $Synchro
 
 
 func _ready() -> void:
+	if Reseau.en_reseau():
+		_vue.fixer(Reseau.joueur_local())
+	if Reseau.mode == Reseau.Mode.INVITE:
+		_synchro.preparer_invite()
+		return
+	_connecter()
+	_pioche.afficher_reste(paquet.reste())
+	if Reseau.mode == Reseau.Mode.HOTE:
+		_synchro.lire_ecran = ecran_pour
+		_synchro.action_demandee.connect(_sur_action_demandee)
+		await _synchro.preparer_hote()
+	else:
+		_selection.de_clique.connect(_sur_de_clique)
+		_selection_cartes.carte_cliquee.connect(_montrer_carte)
+		_panneau_carte.utilisee.connect(_utiliser_carte)
+	_commencer_tour(_lanceur.joueur)
+
+
+func _connecter() -> void:
 	_bouton.pressed.connect(_sur_bouton)
 	_bouton_attaquer.pressed.connect(_commencer_attaque)
 	_bouton_piocher.pressed.connect(_piocher)
@@ -85,9 +122,7 @@ func _ready() -> void:
 	_bouton_blesser.pressed.connect(_blesser)
 	_bouton_soigner.pressed.connect(_se_soigner)
 	_bouton_rejouer.pressed.connect(_rejouer)
-	_selection.de_clique.connect(_sur_de_clique)
-	_selection_cartes.carte_cliquee.connect(_montrer_carte)
-	_panneau_carte.utilisee.connect(_utiliser_carte)
+	_bouton_menu.pressed.connect(Reseau.revenir_au_menu)
 	_lanceur.lancer_termine.connect(_sur_lancer_termine)
 	_lanceur.rangement_termine.connect(_sur_rangement_termine)
 	_lanceur_bonus.lancer_termine.connect(_sur_bonus_termine)
@@ -98,8 +133,6 @@ func _ready() -> void:
 	_vue.depart.connect(_resultat.hide)
 	_vue.depart.connect(_consigne.hide)
 	_vue.arrivee.connect(_commencer_tour)
-	_pioche.afficher_reste(paquet.reste())
-	_commencer_tour(_lanceur.joueur)
 
 
 func _commencer_tour(joueur: int) -> void:
@@ -226,6 +259,7 @@ func _fermer_choix_des_des() -> void:
 func _ouvrir_cartes(des_lances: int, moment: EffetsCartes.Moment) -> void:
 	_effets.commencer_lancer(_lanceur.joueur, des_lances, moment)
 	_attendre_clic()
+	_laisser_reflechir()
 
 
 # Le jeu attend un clic : les cartes deviennent jouables pour leur valeur.
@@ -253,11 +287,15 @@ func _actualiser_cartes() -> void:
 
 func _montrer_carte(carte: Carte) -> void:
 	var joueur := _pioche.proprietaire(carte)
+	_panneau_carte.ouvrir(carte, joueur, _textes_usages(carte.numero, joueur))
+
+
+func _textes_usages(carte: int, joueur: int) -> Dictionary[EffetsCartes.Usage, String]:
 	var effets: Dictionary[EffetsCartes.Usage, String] = {}
-	for usage in _effets.usages(carte.numero, joueur):
-		effets[usage] = _texte_valeur(carte.numero, joueur) if usage == EffetsCartes.Usage.VALEUR \
-				else _texte_couleur(carte.numero)
-	_panneau_carte.ouvrir(carte, joueur, effets)
+	for usage in _effets.usages(carte, joueur):
+		effets[usage] = _texte_valeur(carte, joueur) if usage == EffetsCartes.Usage.VALEUR \
+				else _texte_couleur(carte)
+	return effets
 
 
 func _utiliser_carte(carte: Carte, usage: EffetsCartes.Usage) -> void:
@@ -268,6 +306,7 @@ func _utiliser_carte(carte: Carte, usage: EffetsCartes.Usage) -> void:
 	var place: int = _pioche.cartes[joueur].find(carte)
 	paquet.defausser(joueur, place)
 	_pioche.defausser(joueur, place)
+	_synchro.repeter(_pioche, &"defausser", [joueur, place])
 	if usage == EffetsCartes.Usage.VALEUR:
 		_appliquer_valeur(carte, joueur)
 	elif Paquet.est_rouge(carte.numero):
@@ -290,6 +329,7 @@ func _appliquer_valeur(carte: Carte, joueur: int) -> void:
 		var volee := pieces.possede(1 - joueur, piece)
 		pieces.donner(piece, joueur)
 		_pieces_table.donner(piece, joueur, carte.global_position)
+		_synchro.repeter(_pieces_table, &"donner", [piece, joueur, carte.global_position])
 		_annoncer(carte, "le joueur %d %s %s" % [
 				joueur + 1, "vole" if volee else "gagne", NOMS_PIECES[piece]])
 		# Après le sixième dé gardé, les dés de lumière du tour sont déjà donnés.
@@ -386,11 +426,14 @@ func _sur_six_des_gardes(valeurs: Array[int]) -> void:
 	_total = Regles.somme(valeurs)
 	var gagnes := lumiere.gagner(joueur, valeurs, pieces.des_par_gain(joueur))
 	for i in gagnes:
-		_reserve.ajouter(lumiere.tenebres, joueur, _lanceur_tenebres.des[0].global_position)
+		var depart := _lanceur_tenebres.des[0].global_position
+		_reserve.ajouter(lumiere.tenebres, joueur, depart)
+		_synchro.repeter(_reserve, &"ajouter", [lumiere.tenebres, joueur, depart])
 		_aide_tenebres.text = "Dé de lumière gagné !" if gagnes == 1 else "%d dés de lumière gagnés !" % gagnes
 	if _proposer_lumiere(Etape.MODIFIER, gagnes) or _effets.pause_avant_total(paquet.mains):
 		_etape = Etape.MODIFIER
 		_afficher_modification()
+		_laisser_reflechir()
 	else:
 		_resoudre(_total)
 
@@ -470,7 +513,9 @@ func _utiliser_lumiere() -> int:
 	_selection.candidats = []
 	_consigne.hide()
 	_avertissement.hide()
-	_reserve.retirer(lumiere.consommer(), _lanceur.joueur)
+	var places := lumiere.consommer()
+	_reserve.retirer(places, _lanceur.joueur)
+	_synchro.repeter(_reserve, &"retirer", [places, _lanceur.joueur])
 	return modification
 
 
@@ -483,6 +528,7 @@ func _resoudre(total: int) -> void:
 	pieces.appliquer(_issue)
 	for piece in _issue.perdues:
 		_pieces_table.retirer(piece)
+		_synchro.repeter(_pieces_table, &"retirer", [piece])
 	_consigne.text = _texte_issue(_issue)
 	_consigne.visible = _consigne.text != ""
 	match Regles.cas(_total):
@@ -491,12 +537,14 @@ func _resoudre(total: int) -> void:
 		Regles.Cas.REUSSITE_EXACTE when not _issue.septieme_de:
 			_reussir(Regles.Cas.REUSSITE_EXACTE, 0)
 		Regles.Cas.REUSSITE_EXACTE:
-			_afficher_total("Réussite ! Lance un dé de plus", COULEUR_REUSSITE)
+			_afficher_total("Réussite ! Lance un dé de plus", COULEUR_REUSSITE,
+					"Réussite ! Un dé de plus à lancer")
 			_etape = Etape.BONUS
 			_proposer_lancer("Lancer le dé")
 		Regles.Cas.ECHEC:
 			var perte := Regles.points_perdus(_total)
-			_afficher_total("Échec : tu perds %s" % _points(perte), COULEUR_ECHEC)
+			_afficher_total("Échec : tu perds %s" % _points(perte), COULEUR_ECHEC,
+					"Échec : le joueur %d perd %s" % [joueur + 1, _points(perte)])
 			tour_resolu.emit(joueur, Regles.Cas.ECHEC, _total, perte)
 			_retirer_points(joueur, perte)
 
@@ -624,7 +672,8 @@ func _infliger(degats: int) -> void:
 	if degats == 0:
 		_afficher("Attaque ratée", "Aucun %d : pas de dégâts" % _attaque.valeur_visee, COULEUR_ECHEC)
 	else:
-		_afficher("Attaque terminée", "L'adversaire perd %s" % _points(degats), COULEUR_REUSSITE)
+		_afficher("Attaque terminée", "L'adversaire perd %s" % _points(degats), COULEUR_REUSSITE,
+				"Tu perds %s" % _points(degats))
 	attaque_terminee.emit(joueur, degats)
 	_retirer_points(1 - joueur, degats)
 
@@ -642,7 +691,8 @@ func _diviser() -> void:
 	var adversaire := 1 - _lanceur.joueur
 	var points := _compteur.valeur(adversaire)
 	var perte := points - PiecesEchecs.moitie(points)
-	_afficher("PV divisés par 2", "L'adversaire perd %s" % _points(perte), COULEUR_REUSSITE)
+	_afficher("PV divisés par 2", "L'adversaire perd %s" % _points(perte), COULEUR_REUSSITE,
+			"Tu perds %s" % _points(perte))
 	_retirer_points(adversaire, perte)
 
 
@@ -653,7 +703,8 @@ func _blesser() -> void:
 		return
 	var joueur := _lanceur.joueur
 	var blessures := valeurs_notees[joueur]
-	_afficher("Blessures infligées", "L'adversaire perd %s" % _points(blessures), COULEUR_REUSSITE)
+	_afficher("Blessures infligées", "L'adversaire perd %s" % _points(blessures), COULEUR_REUSSITE,
+			"Tu perds %s" % _points(blessures))
 	_retirer_points(1 - joueur, blessures)
 
 
@@ -662,10 +713,10 @@ func _se_soigner() -> void:
 		return
 	var joueur := _lanceur.joueur
 	var gagnes := _compteur.augmenter(joueur, valeurs_notees[joueur])
-	var detail := "Tu gagnes %s" % _points(gagnes)
+	var suite := " " + _points(gagnes)
 	if gagnes < valeurs_notees[joueur]:
-		detail += " (maximum %d)" % Compteur.VALEUR_MAX
-	_afficher("Soin", detail, COULEUR_REUSSITE)
+		suite += " (maximum %d)" % Compteur.VALEUR_MAX
+	_afficher("Soin", "Tu gagnes" + suite, COULEUR_REUSSITE, "Le joueur %d gagne" % (joueur + 1) + suite)
 	_passer_la_main()
 
 
@@ -690,6 +741,8 @@ func _piocher() -> void:
 	var carte := paquet.piocher(joueur)
 	_pioche.afficher_reste(paquet.reste())
 	_pioche.donner(carte, joueur)
+	_synchro.repeter(_pioche, &"afficher_reste", [paquet.reste()])
+	_synchro.repeter(_pioche, &"donner", [carte, joueur])
 	_afficher("Carte piochée", Paquet.nom(carte), COULEUR_REUSSITE)
 
 
@@ -720,8 +773,149 @@ func _finir_partie(gagnant: int) -> void:
 
 # Recharger la scène remet tout à zéro : points, cartes, dés et caméra.
 func _rejouer() -> void:
+	if _bouton_rejouer.disabled:
+		return
 	_bouton_rejouer.disabled = true
-	get_tree().reload_current_scene()
+	if Reseau.en_reseau():
+		Reseau.commencer_partie()
+	else:
+		get_tree().reload_current_scene()
+
+
+# --- Partie à deux PC, chez l'hôte ---
+
+## Décrit ce que voit un joueur (0 ou 1) sur son PC. L'interface est écrite pour celui dont
+## c'est le tour : l'autre ne reçoit ni ses boutons, ni ses consignes.
+func ecran_pour(joueur: int) -> Dictionary:
+	var actif := joueur == _lanceur.joueur
+	var noeuds := {}
+	for nom in NOEUDS_ECRAN:
+		var noeud: Control = get_node("%" + nom)
+		var proprietes := {&"visible": noeud.visible, &"modulate": noeud.modulate}
+		if noeud is Label or noeud is Button:
+			proprietes[&"text"] = noeud.get("text")
+		if noeud is Button:
+			proprietes[&"disabled"] = noeud.get("disabled")
+		noeuds[nom] = proprietes
+	if actif:
+		noeuds[&"BoutonLancer"][&"disabled"] = _bouton.disabled or _adversaire_reflechit()
+	else:
+		noeuds[&"Detail"][&"text"] = _detail_adverse
+		for nom: StringName in [&"BoutonLancer", &"Choix", &"Avertissement"]:
+			noeuds[nom][&"visible"] = false
+		if _etape in [Etape.CHOISIR, Etape.RENFORCER] or not _selection.candidats.is_empty():
+			noeuds[&"Consigne"][&"visible"] = false
+	var cartes := _textes_cartes(joueur)
+	return {
+		"noeuds": noeuds,
+		"actif": actif,
+		"info": _texte_info(joueur, cartes),
+		"cartes": cartes,
+		"points": [_compteur.valeur(0), _compteur.valeur(1)],
+		"lumiere": _etape != Etape.CHOISIR,
+		"candidats": _numeros_candidats(),
+		"choisis": _lanceur.des.filter(func(de: De) -> bool: return de.choisi) \
+				.map(func(de: De) -> int: return _lanceur.des.find(de)),
+		"usages": _reserve.des.map(func(des: Array) -> Array:
+			return des.map(func(de: DeLumiere) -> int: return de.usage)),
+	}
+
+
+# Numéros des dés cliquables : ceux du lancer, ou les places des dés de lumière du joueur.
+func _numeros_candidats() -> Array:
+	var source: Array = _lanceur.des if _etape == Etape.CHOISIR else _reserve.des[_lanceur.joueur]
+	return _selection.candidats.map(func(de: De) -> int: return source.find(de))
+
+
+# Pour chaque carte jouable du joueur, le texte de chaque usage permis.
+func _textes_cartes(joueur: int) -> Dictionary:
+	var textes := {}
+	for carte: int in paquet.mains[joueur]:
+		var effets := _textes_usages(carte, joueur)
+		if not effets.is_empty():
+			textes[carte] = effets
+	return textes
+
+
+func _texte_info(joueur: int, cartes: Dictionary) -> String:
+	var texte := "Tu es le joueur %d\n" % (joueur + 1)
+	if _etape == Etape.PARTIE_FINIE:
+		return texte
+	if joueur != _lanceur.joueur:
+		texte += "Tour du joueur %d" % (_lanceur.joueur + 1)
+		if not cartes.is_empty():
+			texte += "\nTu peux jouer une carte"
+	elif _adversaire_reflechit():
+		texte += "L'adversaire peut jouer une carte…"
+	else:
+		texte += "C'est ton tour"
+	return texte
+
+
+# Un clic n'est suivi que si le joueur pourrait le faire sur l'interface, à cet instant.
+func _sur_action_demandee(joueur: int, action: StringName, valeur: int, usage: int) -> void:
+	match action:
+		&"carte":
+			for carte: Carte in _pioche.cartes[joueur]:
+				if carte.numero == valeur:
+					_utiliser_carte(carte, usage as EffetsCartes.Usage)
+					return
+		&"lire_carte":
+			_sur_lecture_carte(joueur, valeur == 1)
+		&"rejouer":
+			if _etape == Etape.PARTIE_FINIE:
+				_rejouer()
+		_ when joueur == _lanceur.joueur:
+			_suivre_action(action, valeur)
+
+
+func _suivre_action(action: StringName, valeur: int) -> void:
+	match action:
+		&"de":
+			if valeur >= 0 and valeur < _selection.candidats.size():
+				_sur_de_clique(_selection.candidats[valeur])
+		&"bouton":
+			if not _adversaire_reflechit():
+				_cliquer(_bouton, _bouton.visible)
+		&"attaquer":
+			_cliquer(_bouton_attaquer, _choix.visible)
+		&"piocher":
+			_cliquer(_bouton_piocher, _choix.visible)
+		&"diviser":
+			_cliquer(_bouton_diviser, _choix.visible)
+		&"blesser":
+			_cliquer(_bouton_blesser, _choix.visible)
+		&"soigner":
+			_cliquer(_bouton_soigner, _choix.visible)
+
+
+func _cliquer(bouton: Button, affiche: bool) -> void:
+	if affiche and bouton.visible and not bouton.disabled:
+		bouton.pressed.emit()
+
+
+# Sur deux PC, le joueur pourrait continuer avant que l'adversaire ait pu jouer une carte.
+func _laisser_reflechir() -> void:
+	_reflexion_prolongee = false
+	_fin_reflexion = 0
+	if Reseau.en_reseau() and not _textes_cartes(1 - _lanceur.joueur).is_empty():
+		_fin_reflexion = Time.get_ticks_msec() + DELAI_REFLEXION
+
+
+func _adversaire_reflechit() -> bool:
+	return (_etape in [Etape.CHOISIR, Etape.MODIFIER, Etape.PAUSE_ATTAQUE]
+			and Time.get_ticks_msec() < _fin_reflexion)
+
+
+# Une lecture prolonge l'attente, une seule fois. La refermer y met fin.
+func _sur_lecture_carte(joueur: int, ouverte: bool) -> void:
+	if joueur == _lanceur.joueur:
+		return
+	if ouverte and not _reflexion_prolongee:
+		_reflexion_prolongee = true
+		_fin_reflexion = Time.get_ticks_msec() + DELAI_LECTURE_CARTE
+	elif not ouverte:
+		_fin_reflexion = 0
 
 
 # --- Textes ---
@@ -751,11 +945,13 @@ func _texte_pertes(perdues: Array[PiecesEchecs.Piece], debut: String) -> String:
 	return debut + ("fou perdu" if perdues[0] == PiecesEchecs.Piece.FOU else "dame perdue")
 
 
-func _afficher_total(detail: String, couleur: Color) -> void:
-	_afficher("Total : %d" % _total, detail, couleur)
+func _afficher_total(detail: String, couleur: Color, detail_adverse := detail) -> void:
+	_afficher("Total : %d" % _total, detail, couleur, detail_adverse)
 
 
-func _afficher(titre: String, detail: String, couleur: Color) -> void:
+# « detail_adverse » remplace le détail sur l'écran de l'autre joueur, à deux PC.
+func _afficher(titre: String, detail: String, couleur: Color, detail_adverse := detail) -> void:
+	_detail_adverse = detail_adverse
 	_texte_total.text = titre
 	_texte_detail.text = detail
 	_texte_detail.modulate = couleur
