@@ -132,6 +132,7 @@ func _connecter() -> void:
 	_pioche.carte_posee.connect(_passer_la_main)
 	_vue.depart.connect(_resultat.hide)
 	_vue.depart.connect(_consigne.hide)
+	_vue.depart.connect(_annonce_carte.hide)
 	_vue.arrivee.connect(_commencer_tour)
 
 
@@ -675,7 +676,27 @@ func _infliger(degats: int) -> void:
 		_afficher("Attaque terminée", "L'adversaire perd %s" % _points(degats), COULEUR_REUSSITE,
 				"Tu perds %s" % _points(degats))
 	attaque_terminee.emit(joueur, degats)
-	_retirer_points(1 - joueur, degats)
+	_compteur.diminuer(1 - joueur, degats)
+	if _compteur.valeur(1 - joueur) == 0:
+		_finir_partie(joueur)
+	elif _attaque.nombre_gardes() == 0:
+		_piocher_sans_de_garde()
+	else:
+		_passer_la_main()
+
+
+# Une attaque sans aucun dé gardé fait piocher une carte, même si un dé de lumière
+# a fait des dégâts. La main passe quand la carte est posée.
+func _piocher_sans_de_garde() -> void:
+	_etape = Etape.FIN_DE_TOUR
+	_annonce_carte.show()
+	if paquet.reste() == 0:
+		_annonce_carte.text = "Aucun dé gardé, mais la pioche est vide"
+		_passer_la_main()
+		return
+	var carte := _tirer_carte()
+	_annonce_carte.text = "Aucun dé gardé : le joueur %d pioche (%s)" \
+			% [_lanceur.joueur + 1, Paquet.nom(carte)]
 
 
 func _afficher_attaque() -> void:
@@ -737,13 +758,18 @@ func _piocher() -> void:
 		return
 	_etape = Etape.FIN_DE_TOUR
 	_fermer_choix()
+	_afficher("Carte piochée", Paquet.nom(_tirer_carte()), COULEUR_REUSSITE)
+
+
+# Donne au joueur la première carte de la pioche, et renvoie son numéro.
+func _tirer_carte() -> int:
 	var joueur := _lanceur.joueur
 	var carte := paquet.piocher(joueur)
 	_pioche.afficher_reste(paquet.reste())
 	_pioche.donner(carte, joueur)
 	_synchro.repeter(_pioche, &"afficher_reste", [paquet.reste()])
 	_synchro.repeter(_pioche, &"donner", [carte, joueur])
-	_afficher("Carte piochée", Paquet.nom(carte), COULEUR_REUSSITE)
+	return carte
 
 
 # --- Fin du tour et de la partie ---
